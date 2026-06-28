@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ThreatWatch — A Field Guide to Digital Threats</title>
+<meta name="description" content="A practical field guide to the cyber threats people actually run into: phishing, malware, weak passwords, social engineering, and the OWASP Top 10 for builders." />
+<meta name="theme-color" content="#0A0E14" />
+<meta property="og:title" content="ThreatWatch — A Field Guide to Digital Threats" />
+<meta property="og:description" content="Learn to recognize phishing, malware, weak passwords, social engineering, and the OWASP Top 10 — in plain language." />
+<meta property="og:type" content="website" />
+<meta name="robots" content="index, follow" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%23FFB454' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%235EEAD4'/%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "ThreatWatch — A Field Guide to Digital Threats",
+  "description": "An educational guide covering phishing, malware, weak passwords, social engineering, and the OWASP Top 10:2025.",
+  "about": ["Cybersecurity awareness", "Phishing", "Malware", "Password security", "Social engineering", "OWASP Top 10"]
+}
+</script>
+
+<style>
+/* ===================== TOKENS ===================== */
+:root{
+  --void:#0A0E14;
+  --panel: rgba(255,255,255,0.045);
+  --panel-solid:#131A24;
+  --panel-2:#171F2B;
+  --ink:#E8EDF4;
+  --ink-muted:#8A98AC;
+  --amber:#FFB454;
+  --amber-dim: rgba(255,180,84,0.16);
+  --cyan:#5EEAD4;
+  --cyan-dim: rgba(94,234,212,0.14);
+  --red:#FF6B6B;
+  --line: rgba(255,255,255,0.09);
+  --blur: 18px;
+  --shadow: 0 20px 60px -20px rgba(0,0,0,0.6);
+  --grain-op: 0.05;
+}
+html[data-theme="light"]{
+  --void:#EEF1F4;
+  --panel: rgba(255,255,255,0.6);
+  --panel-solid:#FFFFFF;
+  --panel-2:#E4E9EE;
+  --ink:#10151D;
+  --ink-muted:#5B6675;
+  --amber:#B9740F;
+  --amber-dim: rgba(185,116,15,0.12);
+  --cyan:#0E7C70;
+  --cyan-dim: rgba(14,124,112,0.10);
+  --red:#C23B3B;
+  --line: rgba(16,22,32,0.10);
+  --shadow: 0 20px 50px -25px rgba(16,22,32,0.18);
+  --grain-op: 0.025;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{background:var(--void);}
+body{
+  background:var(--void);
+  color:var(--ink);
+  font-family:'IBM Plex Sans', system-ui, sans-serif;
+  line-height:1.55;
+  overflow-x:hidden;
+  transition: background .4s ease, color .4s ease;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{ background:var(--amber); color:#0A0E14; }
+h1,h2,h3{ font-family:'Space Grotesk', sans-serif; letter-spacing:-0.01em; font-weight:700; color:var(--ink); }
+a{ color:inherit; text-decoration:none; }
+.mono{ font-family:'JetBrains Mono', monospace; }
+img,svg{ display:block; max-width:100%; }
+button{ font-family:inherit; background:none; border:none; color:inherit; cursor:pointer; }
+ul{ list-style:none; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+}
+
+/* ===================== BACKDROP ===================== */
+.backdrop{
+  position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(circle at 18% 20%, var(--amber-dim), transparent 45%),
+    radial-gradient(circle at 85% 15%, var(--cyan-dim), transparent 40%),
+    radial-gradient(circle at 50% 100%, var(--cyan-dim), transparent 50%);
+  background-size: 200% 200%;
+  animation: driftgrad 26s ease-in-out infinite alternate;
+}
+@keyframes driftgrad{
+  0%{ background-position: 0% 0%, 100% 0%, 50% 100%; }
+  100%{ background-position: 20% 30%, 80% 30%, 60% 80%; }
+}
+.grain{
+  position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:var(--grain-op); mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ===================== GLASS ===================== */
+.glass{
+  background: var(--panel);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  border:1px solid var(--line);
+}
+
+/* ===================== CURSOR ===================== */
+.cursor-dot, .cursor-ring{
+  position:fixed; top:0; left:0; pointer-events:none; z-index:9999;
+  transform: translate(-50%,-50%);
+  border-radius:50%;
+}
+.cursor-dot{ width:5px; height:5px; background:var(--amber); }
+.cursor-ring{
+  width:34px; height:34px; border:1px solid var(--cyan);
+  transition: width .2s, height .2s, border-color .2s, opacity .2s;
+}
+.cursor-ring::before, .cursor-ring::after{ content:''; position:absolute; background:var(--cyan); }
+.cursor-ring::before{ top:-1px; left:50%; width:1px; height:6px; transform:translateX(-50%); }
+.cursor-ring::after{ left:-1px; top:50%; width:6px; height:1px; transform:translateY(-50%); }
+.cursor-ring.lock{ width:54px; height:54px; border-color:var(--amber); }
+.cursor-ring.lock::before, .cursor-ring.lock::after{ background:var(--amber); }
+@media (pointer:coarse){ .cursor-dot,.cursor-ring{ display:none; } }
+
+/* ===================== NAV ===================== */
+.nav{
+  position:fixed; top:16px; left:50%; transform:translateX(-50%);
+  width:min(94%, 1180px); z-index:200;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 20px; border-radius:16px;
+}
+.logo{ display:flex; align-items:center; gap:10px; font-family:'Space Grotesk'; font-weight:700; font-size:1.02rem; }
+.logo svg{ width:22px; height:22px; }
+.nav-links{ display:flex; gap:28px; font-size:.88rem; color:var(--ink-muted); }
+.nav-links a{ position:relative; padding:4px 0; transition:color .25s; }
+.nav-links a:hover{ color:var(--ink); }
+.nav-links a::after{
+  content:''; position:absolute; left:0; bottom:-2px; width:0; height:1px; background:var(--amber);
+  transition:width .25s;
+}
+.nav-links a:hover::after{ width:100%; }
+.nav-right{ display:flex; align-items:center; gap:14px; }
+.theme-btn{
+  width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--line); transition: border-color .25s, transform .25s;
+}
+.theme-btn:hover{ border-color:var(--amber); transform:rotate(20deg); }
+.theme-btn svg{ width:16px; height:16px; }
+.icon-sun{ display:none; } .icon-moon{ display:block; }
+html[data-theme="light"] .icon-sun{ display:block; } html[data-theme="light"] .icon-moon{ display:none; }
+.burger{ display:none; width:36px; height:36px; border:1px solid var(--line); border-radius:8px; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+.burger span{ width:16px; height:1.5px; background:var(--ink); display:block; }
+.mobile-panel{
+  position:fixed; inset:0; z-index:190; background:var(--void); opacity:0; visibility:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px;
+  transition: opacity .35s ease;
+}
+.mobile-panel.open{ opacity:.98; visibility:visible; }
+.mobile-panel a{ font-family:'Space Grotesk'; font-size:1.6rem; font-weight:600; }
+
+/* ===================== LAYOUT HELPERS ===================== */
+.section{ padding:120px 6vw 60px; max-width:1280px; margin:0 auto; position:relative; }
+.section-head{ max-width:640px; margin-bottom:56px; }
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px; font-family:'JetBrains Mono'; font-size:.72rem;
+  letter-spacing:.14em; color:var(--amber); text-transform:uppercase; margin-bottom:16px;
+}
+.eyebrow::before{ content:''; width:7px; height:7px; border-radius:50%; background:var(--amber); box-shadow:0 0 0 3px var(--amber-dim); }
+.section-head h2{ font-size:clamp(1.8rem, 3.4vw, 2.6rem); margin-bottom:14px; }
+.section-head p{ color:var(--ink-muted); font-size:1.02rem; max-width:560px; }
+
+/* ===================== HERO ===================== */
+.hero{
+  position:relative; min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+  padding:140px 6vw 40px; overflow:hidden;
+}
+#globe-canvas{
+  position:absolute; top:0; right:-4%; width:62%; height:100%; z-index:0; opacity:.9;
+  pointer-events:none;
+}
+.hero-inner{ position:relative; z-index:2; max-width:680px; }
+.eyebrow-row{ display:flex; align-items:center; gap:10px; margin-bottom:22px; }
+.hero h1{ font-size:clamp(2.4rem, 6vw, 4.4rem); line-height:1.06; margin-bottom:22px; }
+.hero h1 .accent{ color:var(--amber); }
+.hero .lead{ color:var(--ink-muted); font-size:1.08rem; max-width:480px; margin-bottom:34px; }
+.hero-cta{ display:flex; gap:16px; flex-wrap:wrap; margin-bottom:60px; }
+
+.btn{
+  display:inline-flex; align-items:center; gap:8px; padding:13px 24px; border-radius:10px;
+  font-size:.92rem; font-weight:600; font-family:'IBM Plex Sans'; transition: transform .25s, box-shadow .25s, background .25s, color .25s;
+  border:1px solid transparent;
+}
+.btn-primary{ background:var(--amber); color:#15110a; }
+.btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px -12px var(--amber-dim); }
+.btn-ghost{ border-color:var(--line); color:var(--ink); }
+.btn-ghost:hover{ border-color:var(--cyan); color:var(--cyan); transform:translateY(-2px); }
+
+.signal-strip{
+  position:relative; z-index:2; border-radius:14px; padding:0; overflow:hidden; max-width:760px;
+}
+.signal-track{
+  display:flex; gap:0; width:max-content; animation: marquee 26s linear infinite;
+}
+html[data-theme] .signal-strip:hover .signal-track{ animation-play-state:paused; }
+@keyframes marquee{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+.signal-item{
+  display:flex; align-items:baseline; gap:10px; padding:16px 28px; border-right:1px solid var(--line); white-space:nowrap;
+}
+.signal-item .num{ font-family:'JetBrains Mono'; font-weight:600; color:var(--cyan); font-size:1.1rem; }
+.signal-item .lbl{ font-size:.82rem; color:var(--ink-muted); }
+.signal-item .src{ font-family:'JetBrains Mono'; font-size:.62rem; color:var(--ink-muted); opacity:.7; display:block; }
+
+/* ===================== BENTO THREATS ===================== */
+.threats-grid{
+  display:grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap:18px;
+}
+.t-card{
+  grid-column: span 2; position:relative; border-radius:18px; padding:28px; overflow:hidden;
+  display:flex; flex-direction:column; gap:14px; min-height:340px;
+  transition: transform .35s ease, border-color .35s;
+}
+.t-card:hover{ transform:translateY(-6px); border-color:var(--cyan); }
+.t-card .corner{ position:absolute; width:16px; height:16px; border-color:var(--amber); opacity:0; transition:opacity .3s; }
+.t-card:hover .corner{ opacity:1; }
+.corner.tl{ top:10px; left:10px; border-top:2px solid; border-left:2px solid; }
+.corner.tr{ top:10px; right:10px; border-top:2px solid; border-right:2px solid; }
+.corner.bl{ bottom:10px; left:10px; border-bottom:2px solid; border-left:2px solid; }
+.corner.br{ bottom:10px; right:10px; border-bottom:2px solid; border-right:2px solid; }
+.t-card .sweep{
+  position:absolute; left:0; top:-30%; width:100%; height:30%; pointer-events:none;
+  background:linear-gradient(180deg, transparent, var(--cyan-dim), transparent);
+  transition: top .7s ease;
+}
+.t-card:hover .sweep{ top:100%; }
+.t-illo{ width:58px; height:58px; }
+.t-badge{ font-family:'JetBrains Mono'; font-size:.66rem; letter-spacing:.08em; color:var(--ink-muted); }
+.t-card h3{ font-size:1.3rem; }
+.t-card .t-desc{ color:var(--ink-muted); font-size:.93rem; }
+.t-tells{ margin-top:auto; padding-top:10px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:6px; }
+.t-tells li{ font-size:.82rem; color:var(--ink-muted); padding-left:16px; position:relative; }
+.t-tells li::before{ content:'›'; position:absolute; left:0; color:var(--cyan); font-family:'JetBrains Mono'; }
+.t-stat{ font-family:'JetBrains Mono'; font-size:.72rem; color:var(--amber); margin-top:4px; }
+
+@media (min-width: 900px){
+  .t-card:nth-child(1){ grid-column: span 2; }
+  .t-card:nth-child(2){ grid-column: span 2; }
+  .t-card:nth-child(3){ grid-column: span 2; }
+  .t-card:nth-child(4){ grid-column: span 2; }
+}
+
+/* ===================== OWASP DOSSIER ===================== */
+.dossier{ display:flex; flex-direction:column; gap:10px; }
+.d-row{ border-radius:14px; overflow:hidden; }
+.d-row summary{
+  list-style:none; cursor:pointer; display:flex; align-items:center; gap:18px; padding:18px 22px;
+}
+.d-row summary::-webkit-details-marker{ display:none; }
+.d-rank{ font-family:'JetBrains Mono'; color:var(--amber); font-weight:600; font-size:.85rem; min-width:54px; }
+.d-title{ font-weight:600; flex:1; font-size:1.02rem; }
+.d-bar-wrap{ width:120px; height:5px; border-radius:3px; background:var(--panel-2); overflow:hidden; display:none; }
+.d-bar{ height:100%; background:linear-gradient(90deg, var(--cyan), var(--amber)); }
+.d-chev{ transition: transform .3s; color:var(--ink-muted); }
+.d-row[open] .d-chev{ transform:rotate(135deg); }
+.d-row[open] summary{ border-bottom:1px solid var(--line); }
+.d-body{ padding:18px 22px 24px; color:var(--ink-muted); font-size:.92rem; display:flex; flex-direction:column; gap:10px; }
+.d-tag{ display:inline-block; font-family:'JetBrains Mono'; font-size:.68rem; color:var(--cyan); border:1px solid var(--line); border-radius:6px; padding:3px 8px; width:fit-content; }
+@media(min-width:640px){ .d-bar-wrap{ display:block; } }
+
+/* ===================== DEFENSE BENTO ===================== */
+.defense-grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:16px; }
+.x-card{ grid-column:span 2; border-radius:16px; padding:22px; display:flex; flex-direction:column; gap:10px; transition:transform .3s, border-color .3s; }
+.x-card:hover{ transform:translateY(-4px); border-color:var(--amber); }
+.x-card .x-icon{ width:30px; height:30px; color:var(--cyan); }
+.x-card h4{ font-family:'Space Grotesk'; font-size:1.02rem; font-weight:600; }
+.x-card p{ font-size:.85rem; color:var(--ink-muted); }
+
+.phish-card{ grid-column:span 6; border-radius:18px; padding:26px; }
+@media(min-width:860px){ .phish-card{ grid-column:span 6; display:grid; grid-template-columns:1fr 1.3fr; gap:30px; align-items:center; } }
+.phish-copy h4{ font-family:'Space Grotesk'; font-size:1.2rem; margin-bottom:8px; }
+.phish-copy p{ color:var(--ink-muted); font-size:.9rem; margin-bottom:14px; }
+.phish-hint{ font-family:'JetBrains Mono'; font-size:.72rem; color:var(--amber); }
+
+.mock-email{ position:relative; border-radius:12px; background:var(--panel-solid); border:1px solid var(--line); padding:18px 18px 22px; font-size:.86rem; }
+.mock-email .me-row{ margin-bottom:8px; color:var(--ink-muted); }
+.mock-email .me-row b{ color:var(--ink); font-weight:600; }
+.mock-email .me-body{ margin-top:12px; color:var(--ink); line-height:1.6; }
+.mock-email .me-btn{ display:inline-block; margin-top:10px; background:var(--amber); color:#15110a; padding:8px 16px; border-radius:6px; font-size:.8rem; font-weight:600; }
+.hot{
+  position:absolute; width:20px; height:20px; border-radius:50%; border:1px solid var(--red);
+  display:flex; align-items:center; justify-content:center; cursor:pointer; background:rgba(255,107,107,0.12);
+}
+.hot::after{ content:''; position:absolute; width:100%; height:100%; border-radius:50%; border:1px solid var(--red); animation:ping 2.2s ease-out infinite; }
+@keyframes ping{ 0%{ transform:scale(1); opacity:.9;} 100%{ transform:scale(2.1); opacity:0;} }
+.hot span{ width:5px; height:5px; border-radius:50%; background:var(--red); }
+.tip{
+  position:absolute; bottom:130%; left:50%; transform:translateX(-50%) translateY(6px); width:200px;
+  background:var(--panel-solid); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:.74rem;
+  color:var(--ink-muted); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; box-shadow:var(--shadow); z-index:5;
+}
+.hot.active .tip{ opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+
+/* ===================== FOOTER ===================== */
+.footer{ margin:80px auto 24px; max-width:1180px; width:92%; border-radius:18px; padding:30px 32px; display:flex; flex-wrap:wrap; gap:20px; align-items:center; justify-content:space-between; }
+.footer .f-left{ display:flex; flex-direction:column; gap:6px; }
+.footer .f-left .mono{ font-size:.74rem; color:var(--ink-muted); }
+.footer nav{ display:flex; gap:20px; font-size:.85rem; color:var(--ink-muted); }
+.footer nav a:hover{ color:var(--amber); }
+
+/* reveal helper */
+.reveal{ opacity:0; transform:translateY(26px); }
+
+@media (max-width: 880px){
+  .nav-links{ display:none; }
+  .burger{ display:flex; }
+  .threats-grid{ grid-template-columns:1fr; }
+  .t-card{ grid-column:span 1 !important; min-height:auto; }
+  #globe-canvas{ width:100%; opacity:.35; right:0; }
+  .defense-grid{ grid-template-columns:1fr 1fr; }
+  .x-card{ grid-column:span 1; }
+  .phish-card{ grid-column:span 2; grid-template-columns:1fr; }
+  .signal-item{ padding:14px 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="backdrop"></div>
+<div class="grain"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px;">Skip to content</a>
+
+<nav class="nav glass">
+  <div class="logo">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="var(--amber)" stroke-width="8"/><circle cx="50" cy="50" r="9" fill="var(--cyan)"/></svg>
+    THREATWATCH
+  </div>
+  <ul class="nav-links">
+    <li><a href="#threats">Threats</a></li>
+    <li><a href="#owasp">OWASP Top 10</a></li>
+    <li><a href="#defense">Defense Kit</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle dark or light mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2 2M17.8 17.8l2 2M2 12h3M19 12h3M4.2 19.8l2-2M17.8 6.2l2-2"/></svg>
+    </button>
+    <button class="burger" id="burgerBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-panel" id="mobilePanel">
+  <a href="#threats">Threats</a>
+  <a href="#owasp">OWASP Top 10</a>
+  <a href="#defense">Defense Kit</a>
+</div>
+
+<main id="main">
+
+  <section class="hero" id="hero">
+    <canvas id="globe-canvas" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <div class="eyebrow-row reveal">
+        <span class="eyebrow">Field guide · digital threats</span>
+      </div>
+      <h1 class="reveal">Most breaches don't<br>start with a hack.<br><span class="accent">They start with a click.</span></h1>
+      <p class="lead reveal">A short, practical guide to the threats people run into every day — phishing, malware, weak passwords, social engineering — plus the OWASP Top 10 for anyone who builds software.</p>
+      <div class="hero-cta reveal">
+        <a href="#threats" class="btn btn-primary" data-cursor="lock">Scan the threats ↓</a>
+        <a href="#owasp" class="btn btn-ghost" data-cursor="lock">OWASP Top 10 →</a>
+      </div>
+    </div>
+    <div class="signal-strip glass reveal">
+      <div class="signal-track" id="signalTrack"></div>
+    </div>
+  </section>
+
+  <section class="section threats" id="threats">
+    <div class="section-head reveal">
+      <span class="eyebrow">Specimen file · 01–04</span>
+      <h2>Four threats you'll actually meet</h2>
+      <p>Most attacks aren't exotic. They're one of these four, dressed up differently each time. Learn the tells and you'll spot most of them on sight.</p>
+    </div>
+
+    <div class="bento threats-grid">
+
+      <article class="t-card reveal">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="sweep"></span>
+        <svg class="t-illo" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="6" y="16" width="52" height="34" rx="4" fill="none" stroke="var(--cyan)" stroke-width="2"/>
+          <path d="M6 18 L32 38 L58 18" fill="none" stroke="var(--amber)" stroke-width="2"/>
+          <path d="M40 44 q10 4 8 16" fill="none" stroke="var(--amber)" stroke-width="2"/>
+          <circle cx="48" cy="60" r="3" fill="var(--amber)"/>
+        </svg>
+        <span class="t-badge mono">SPECIMEN 01 · VECTOR: EMAIL / SMS / VOICE</span>
+        <h3>Phishing</h3>
+        <p class="t-desc">A message pretending to be someone you trust, built to make you click a link, open a file, or hand over a password.</p>
+        <ul class="t-tells">
+          <li>Urgent subject line: "action needed in 1 hour"</li>
+          <li>Sender domain almost matches, but not quite</li>
+          <li>Link text says one thing, points somewhere else</li>
+        </ul>
+        <span class="t-stat mono">~16% of breaches start with phishing — Verizon DBIR, 2025</span>
+      </article>
+
+      <article class="t-card reveal">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="sweep"></span>
+        <svg class="t-illo" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="30" r="14" fill="none" stroke="var(--red)" stroke-width="2"/>
+          <path d="M32 16v-6M32 50v-6M18 30h-6M52 30h-6M21 19l-4-4M47 19l4-4M21 41l-4 4M47 41l4 4" stroke="var(--amber)" stroke-width="2"/>
+          <circle cx="27" cy="27" r="2" fill="var(--cyan)"/><circle cx="37" cy="27" r="2" fill="var(--cyan)"/>
+        </svg>
+        <span class="t-badge mono">SPECIMEN 02 · VECTOR: DOWNLOADS / USB / ATTACHMENTS</span>
+        <h3>Malware</h3>
+        <p class="t-desc">Software designed to spy, lock, or damage — usually smuggled in through a file, an ad, or a "free" download.</p>
+        <ul class="t-tells">
+          <li>File named <span class="mono">invoice.pdf.exe</span></li>
+          <li>A popup says you're "infected" — call this number</li>
+          <li>A new toolbar or app you never installed</li>
+        </ul>
+        <span class="t-stat mono">Patch fast: most malware exploits known, fixable bugs</span>
+      </article>
+
+      <article class="t-card reveal">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="sweep"></span>
+        <svg class="t-illo" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="16" y="28" width="32" height="24" rx="3" fill="none" stroke="var(--cyan)" stroke-width="2"/>
+          <path d="M22 28v-8a10 10 0 0120 0v8" fill="none" stroke="var(--amber)" stroke-width="2"/>
+          <circle cx="32" cy="40" r="3" fill="var(--amber)"/>
+          <path d="M32 43v5" stroke="var(--amber)" stroke-width="2"/>
+        </svg>
+        <span class="t-badge mono">SPECIMEN 03 · VECTOR: CREDENTIAL REUSE</span>
+        <h3>Weak &amp; Reused Passwords</h3>
+        <p class="t-desc">One leaked password becomes the master key to every account that shares it — and most people share it everywhere.</p>
+        <ul class="t-tells">
+          <li>Same password across email, social, and work</li>
+          <li>A word + a year as your only "complexity"</li>
+          <li>No second step (MFA) when you log in</li>
+        </ul>
+        <span class="t-stat mono">94% of leaked passwords were reused — Cybernews, 2025</span>
+      </article>
+
+      <article class="t-card reveal">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="sweep"></span>
+        <svg class="t-illo" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="18" r="8" fill="none" stroke="var(--cyan)" stroke-width="2"/>
+          <path d="M20 50c0-10 5-16 12-16s12 6 12 16" fill="none" stroke="var(--amber)" stroke-width="2"/>
+          <path d="M14 14l8 8M50 14l-8 8" stroke="var(--cyan)" stroke-width="1.5"/>
+        </svg>
+        <span class="t-badge mono">SPECIMEN 04 · VECTOR: HUMAN TRUST</span>
+        <h3>Social Engineering</h3>
+        <p class="t-desc">No code involved — just pressure, urgency, and a story convincing enough to make you skip your own rules.</p>
+        <ul class="t-tells">
+          <li>"This is urgent — don't tell anyone else"</li>
+          <li>A request to skip the normal approval step</li>
+          <li>Someone claiming authority you can't verify</li>
+        </ul>
+        <span class="t-stat mono">Involved in the large majority of cyberattacks today</span>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="section owasp" id="owasp">
+    <div class="section-head reveal">
+      <span class="eyebrow">Case file · OWASP Top 10:2025</span>
+      <h2>The risks builders should know</h2>
+      <p>The OWASP Top 10 is the standard list of the most critical risks in web applications. This is the 2025 edition, ranked by how often and how severely each one shows up in real software.</p>
+    </div>
+
+    <div class="dossier">
+
+      <details class="d-row glass reveal" open>
+        <summary>
+          <span class="d-rank mono">A01</span>
+          <span class="d-title">Broken Access Control</span>
+          <span class="d-bar-wrap"><span class="d-bar" style="width:100%"></span></span>
+          <svg class="d-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="d-body">
+          <span class="d-tag mono">RANK #1</span>
+          <p>Users can act outside the permissions they were actually given — viewing, editing, or deleting things that should be off-limits. Often includes server-side request forgery, where a server is tricked into making requests it shouldn't.</p>
+          <p><b>Reduce it:</b> enforce authorization checks on every request, default to deny, and never trust the client to police itself.</p>
+        </div>
+      </details>
+
+      <details class="d-row glass reveal">
+        <summary>
+          <span class="d-rank mono">A02</span>
+          <span class="d-title">Security Misconfiguration</span>
+          <span class="d-bar-wrap"><span class="d-bar" style="width:92%"></span></span>
+          <svg class="d-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="d-body">
+          <span class="d-tag mono">RANK #2 · up from #5</span>
+          <p>A system, cloud bucket, or framework left set up insecurely — default passwords, exposed debug endpoints, or an open storage bucket. Jumped sharply as cloud and container setups multiplied.</p>
+          <p><b>Reduce it:</b> remove default credentials, disable unused features in production, and review infrastructure-as-code for accidental public exposure.</p>
+        </div>
+      </details>
+
+      <details class="d-row glass reveal">
+        <summary>
+          <span class="d-rank mono">A03</span>
+          <span class="d-title">Software Supply Chain Failures</span>
+          <span class="d-bar-wrap"><span class="d-bar" style="width:84%"></span></span>
+          <svg class="d-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="d-body">
+          <span class="d-tag mono">NEW CATEGORY · expanded</span>
+          <p>Compromises in the third-party code, build tools, or dependencies your software relies on — a poisoned package can ride straight into production.</p>
+          <p><b>Reduce it:</b> pin and scan dependencies, verify package integrity, and monitor for known-vulnerable libraries.</p>
+        </div>
+      </details>
+
+      <details class="d-row glass reveal">
+        <summary>
+          <span class="d-rank mono">A04</span>
+          <span class="d-title">Cryptographic Failures</span>
+          <span class="d-bar-wrap"><span class="d-bar" style="width:76%"></span></span>
+          <svg class="d-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="d-body">
+          <span class="d-tag mono">RANK #4 · was #2</span>
+          <p>Sensitive data sent or stored without proper encryption, or with encryption that's outdated or implemented incorrectly — leaving it readable to anyone who intercepts it.</p>
+          <p><b>Reduce it:</b> encrypt data in transit and at rest, retire weak ciphers, and keep encryption keys out of source code.</p>
+        </div>
+      </details>
+
+      <details class="d-row glass reveal">
+        <summary>
+          <span class="d-rank mono">A05</span>
+          <span class="d-title">Injection</span>
+          <span class="d-bar-wrap"><span class="d-bar" style="width:68%"></span></span>
+          <svg class="d-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="d-body">
+          <span class="d-tag mono">RANK #5 · was #3</span>
+          <p>Untrusted input gets interpreted as code or commands — classic SQL injection, command injection, and cross-site scripting all live here.</p>
+          <p><b>Reduce it:</b> use parameterized queries, validate and escape input, and treat every external input as hostile until proven otherwise.</p>
+        </div>
+      </details>
+
+      <details class="d-row glass reveal">
+        <summary>
+          <span class="d-rank mono">A06</span>
+          <span class="d-title">Insecure Design</span>
+          <span class="d-bar-wrap"><span class="d-bar" style="width:60%"></span></span>
+          <svg class="d-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="d-body">
+          <span class="d-tag mono">RANK #6 · was #4</span>
+          <p>Missing or ineffective security thinking baked into the architecture itself — no amount of clean code fixes a flaw in the blueprint.</p>
+          <p><b>Reduce it:</b> threat-model early, use proven secure design patterns, and treat security as a design constraint, not a feature to bolt on later.</p>
+        </div>
+      </details>
+
+      <details class="d-row glass reveal">
+        <summary>
+          <span class="d-rank mono">A07</span>
+          <span class="d-title">Authentication Failures</span>
+          <span class="d-bar-wrap"><span class="d-bar" style="width:52%"></span></span>
+          <svg class="d-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="d-body">
+          <span class="d-tag mono">covers credentials &amp; sessions</span>
+          <p>Weak passwords, credential stuffing, and broken session handling let attackers pose as legitimate users.</p>
+          <p><b>Reduce it:</b> require multi-factor authentication, enforce strong password policies, and rate-limit login attempts.</p>
+        </div>
+      </details>
+
+      <details class="d-row glass reveal">
+        <summary>
+          <span class="d-rank mono">A08</span>
+          <span class="d-title">Software or Data Integrity Failures</span>
+          <span class="d-bar-wrap"><span class="d-bar" style="width:44%"></span></span>
+          <svg class="d-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="d-body">
+          <span class="d-tag mono">trust boundary failures</span>
+          <p>Code or data that's trusted without verifying it actually came from where it claims — including insecure deserialization and unsigned auto-updates.</p>
+          <p><b>Reduce it:</b> sign and verify updates, validate data crossing trust boundaries, and avoid deserializing untrusted input.</p>
+        </div>
+      </details>
+
+      <details class="d-row glass reveal">
+        <summary>
+          <span class="d-rank mono">A09</span>
+          <span class="d-title">Security Logging &amp; Alerting Failures</span>
+          <span class="d-bar-wrap"><span class="d-bar" style="width:36%"></span></span>
+          <svg class="d-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="d-body">
+          <span class="d-tag mono">visibility &amp; response</span>
+          <p>Logging without alerting is just a diary nobody reads. Without active alerts, incidents go unnoticed until the damage is done.</p>
+          <p><b>Reduce it:</b> log security-relevant events reliably, and wire up real alerts so a human actually finds out.</p>
+        </div>
+      </details>
+
+      <details class="d-row glass reveal">
+        <summary>
+          <span class="d-rank mono">A10</span>
+          <span class="d-title">Mishandling of Exceptional Conditions</span>
+          <span class="d-bar-wrap"><span class="d-bar" style="width:28%"></span></span>
+          <svg class="d-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="d-body">
+          <span class="d-tag mono">NEW for 2025</span>
+          <p>Improper error handling, logic errors, and systems that "fail open" instead of failing safely when something unexpected happens.</p>
+          <p><b>Reduce it:</b> handle errors explicitly, default to denying access on failure, and test how your system behaves when things go wrong — not just when they go right.</p>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
+  <section class="section defense" id="defense">
+    <div class="section-head reveal">
+      <span class="eyebrow">Defense kit</span>
+      <h2>Five habits that stop most of this</h2>
+      <p>You don't need to become a security engineer. These habits cover the large majority of everyday threats.</p>
+    </div>
+
+    <div class="bento defense-grid">
+
+      <div class="x-card glass reveal">
+        <svg class="x-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+        <h4>Use a password manager</h4>
+        <p>One strong, unique password per account — generated and remembered for you.</p>
+      </div>
+
+      <div class="x-card glass reveal">
+        <svg class="x-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="9" width="14" height="11" rx="2"/><path d="M9 9V6a3 3 0 016 0v3"/><circle cx="12" cy="14.5" r="1.4"/></svg>
+        <h4>Turn on MFA everywhere</h4>
+        <p>A stolen password alone shouldn't be enough to get in. Add a second step.</p>
+      </div>
+
+      <div class="x-card glass reveal">
+        <svg class="x-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        <h4>Slow down before clicking</h4>
+        <p>Urgency is the tell. Pause, check the sender, and verify through another channel.</p>
+      </div>
+
+      <div class="x-card glass reveal">
+        <svg class="x-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 0114-5M20 12a8 8 0 01-14 5"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
+        <h4>Keep things updated</h4>
+        <p>Most malware exploits bugs that were already patched. Update promptly.</p>
+      </div>
+
+      <div class="x-card glass reveal">
+        <svg class="x-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><rect x="4" y="17" width="16" height="4" rx="1"/></svg>
+        <h4>Back up what matters</h4>
+        <p>Ransomware loses its leverage the moment you have a clean copy elsewhere.</p>
+      </div>
+
+      <div class="phish-card glass reveal">
+        <div class="phish-copy">
+          <span class="t-badge mono">INTERACTIVE</span>
+          <h4>Spot the phish</h4>
+          <p>Tap each marker on the email to see why it's a red flag. Real messages rarely tick all five boxes at once.</p>
+          <span class="phish-hint mono">5 markers · tap to reveal</span>
+        </div>
+        <div class="mock-email">
+          <div class="me-row"><b>From:</b> IT Support &lt;[email protected]&gt;</div>
+          <div class="me-row"><b>Subject:</b> URGENT: Your password expires in 1 hour</div>
+          <div class="me-body">
+            Dear Valued Employee,<br>
+            Your account will be locked unless you confirm your password now.
+            <br><span class="me-btn">Verify Your Account →</span>
+            <br><br>— IT Security Team
+          </div>
+          <button class="hot" style="top:14px; left:120px;" data-tip="The domain almost matches your real company domain — but not quite. Always check it letter by letter."><span></span><span class="tip">The domain almost matches your real company domain — but not quite. Always check it letter by letter.</span></button>
+          <button class="hot" style="top:40px; left:30px;" data-tip="Manufactured urgency. Real IT tickets rarely give you a one-hour countdown."><span></span><span class="tip">Manufactured urgency. Real IT tickets rarely give you a one-hour countdown.</span></button>
+          <button class="hot" style="top:68px; left:10px;" data-tip="A generic greeting instead of your actual name is a common mass-phishing tell."><span></span><span class="tip">A generic greeting instead of your actual name is a common mass-phishing tell.</span></button>
+          <button class="hot" style="top:108px; left:130px;" data-tip="Hover any link before clicking — the visible text and the real destination are often different."><span></span><span class="tip">Hover any link before clicking — the visible text and the real destination are often different.</span></button>
+          <button class="hot" style="top:140px; left:30px;" data-tip="A vague sign-off with no real name behind it. Legitimate IT staff usually identify themselves."><span></span><span class="tip">A vague sign-off with no real name behind it. Legitimate IT staff usually identify themselves.</span></button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer glass">
+  <div class="f-left">
+    <strong>THREATWATCH</strong>
+    <span class="mono">A field guide, not a security audit — verify policies with your own IT/security team.</span>
+  </div>
+  <nav>
+    <a href="#threats">Threats</a>
+    <a href="#owasp">OWASP Top 10</a>
+    <a href="#defense">Defense Kit</a>
+  </nav>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- THEME ---------- */
+  var html = document.documentElement;
+  var themeBtn = document.getElementById('themeBtn');
+  function applyThemeColors(){
+    var cs = getComputedStyle(html);
+    if (window.__updateGlobeColors) window.__updateGlobeColors(cs.getPropertyValue('--amber').trim(), cs.getPropertyValue('--cyan').trim());
+  }
+  themeBtn.addEventListener('click', function(){
+    var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    applyThemeColors();
+  });
+
+  /* ---------- MOBILE NAV ---------- */
+  var burger = document.getElementById('burgerBtn');
+  var panel = document.getElementById('mobilePanel');
+  burger.addEventListener('click', function(){ panel.classList.toggle('open'); });
+  panel.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ panel.classList.remove('open'); });
+  });
+
+  /* ---------- CURSOR ---------- */
+  var dot = document.getElementById('cursorDot');
+  var ring = document.getElementById('cursorRing');
+  var isCoarse = window.matchMedia('(pointer: coarse)').matches;
+  var mx=innerWidth/2, my=innerHeight/2, rx=mx, ry=my;
+  if(!isCoarse){
+    window.addEventListener('mousemove', function(e){
+      mx = e.clientX; my = e.clientY;
+      dot.style.left = mx+'px'; dot.style.top = my+'px';
+      var target = e.target.closest('a, button, .t-card, .x-card, summary, .hot');
+      ring.classList.toggle('lock', !!target);
+    });
+    (function raf(){
+      rx += (mx-rx)*0.18; ry += (my-ry)*0.18;
+      ring.style.left = rx+'px'; ring.style.top = ry+'px';
+      requestAnimationFrame(raf);
+    })();
+  } else {
+    dot.style.display='none'; ring.style.display='none';
+  }
+
+  /* ---------- SIGNAL TICKER ---------- */
+  var stats = [
+    {num:'~16%', lbl:'of breaches start with phishing', src:'Verizon DBIR, 2025'},
+    {num:'94%', lbl:'of leaked passwords are reused', src:'Cybernews study, 2025'},
+    {num:'21s', lbl:'median time to click a phishing link', src:'Verizon DBIR, 2025'},
+    {num:'98%', lbl:'of attacks involve social engineering', src:'Industry research, 2025'}
+  ];
+  var track = document.getElementById('signalTrack');
+  var html2 = stats.concat(stats).map(function(s){
+    return '<div class="signal-item"><span class="num mono">'+s.num+'</span><span class="lbl">'+s.lbl+'<span class="src mono">'+s.src+'</span></span></div>';
+  }).join('');
+  track.innerHTML = html2;
+  if(reduceMotion){ track.style.animation = 'none'; }
+
+  /* ---------- PHISH HOTSPOTS ---------- */
+  document.querySelectorAll('.hot').forEach(function(h){
+    h.addEventListener('click', function(e){
+      e.stopPropagation();
+      var wasActive = h.classList.contains('active');
+      document.querySelectorAll('.hot.active').forEach(function(o){ o.classList.remove('active'); });
+      if(!wasActive) h.classList.add('active');
+    });
+  });
+  document.addEventListener('click', function(){
+    document.querySelectorAll('.hot.active').forEach(function(o){ o.classList.remove('active'); });
+  });
+
+  /* ---------- LENIS SMOOTH SCROLL ---------- */
+  var lenis;
+  try{
+    if(window.Lenis && !reduceMotion){
+      lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 1 });
+      lenis.on('scroll', function(){ if(window.ScrollTrigger) ScrollTrigger.update(); });
+      function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
+      requestAnimationFrame(raf);
+    }
+  }catch(err){ /* graceful fallback to native scroll */ }
+
+  /* ---------- GSAP REVEALS ---------- */
+  try{
+    if(window.gsap){
+      gsap.registerPlugin(ScrollTrigger);
+      var dur = reduceMotion ? 0.01 : 0.9;
+
+      gsap.timeline()
+        .to('.hero .eyebrow-row', {opacity:1, y:0, duration:dur, ease:'power3.out'})
+        .to('.hero h1', {opacity:1, y:0, duration:dur, ease:'power3.out'}, '-=0.55')
+        .to('.hero .lead', {opacity:1, y:0, duration:dur, ease:'power3.out'}, '-=0.55')
+        .to('.hero-cta', {opacity:1, y:0, duration:dur, ease:'power3.out'}, '-=0.55')
+        .to('.signal-strip', {opacity:1, y:0, duration:dur, ease:'power3.out'}, '-=0.45');
+
+      gsap.utils.toArray('.section .reveal').forEach(function(el, i){
+        gsap.to(el, {
+          opacity:1, y:0, duration: dur, ease:'power3.out',
+          scrollTrigger:{ trigger: el, start:'top 88%' },
+          delay: reduceMotion ? 0 : (i % 4) * 0.06
+        });
+      });
+    } else {
+      document.querySelectorAll('.reveal').forEach(function(el){ el.style.opacity=1; el.style.transform='none'; });
+    }
+  }catch(err){
+    document.querySelectorAll('.reveal').forEach(function(el){ el.style.opacity=1; el.style.transform='none'; });
+  }
+
+  /* ---------- THREE.JS GLOBE ---------- */
+  try{
+    if(window.THREE){
+      var canvas = document.getElementById('globe-canvas');
+      var hero = document.getElementById('hero');
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha:true, antialias:true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+      camera.position.set(0,0,5.4);
+
+      var cs = getComputedStyle(html);
+      var amberColor = new THREE.Color(cs.getPropertyValue('--amber').trim() || '#FFB454');
+      var cyanColor = new THREE.Color(cs.getPropertyValue('--cyan').trim() || '#5EEAD4');
+
+      var group = new THREE.Group();
+      scene.add(group);
+
+      var sphereGeo = new THREE.SphereGeometry(1.7, 28, 20);
+      var sphereMat = new THREE.MeshBasicMaterial({ color: cyanColor, wireframe:true, transparent:true, opacity:0.32 });
+      var sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
+      group.add(sphereMesh);
+
+      var rings = [];
+      for(var r=0;r<2;r++){
+        var torusGeo = new THREE.TorusGeometry(2.05 + r*0.18, 0.004, 8, 80);
+        var torusMat = new THREE.MeshBasicMaterial({ color: amberColor, transparent:true, opacity:0.35 });
+        var torus = new THREE.Mesh(torusGeo, torusMat);
+        torus.rotation.x = Math.PI/2.4 + r*0.5;
+        torus.rotation.y = r*0.8;
+        group.add(torus);
+        rings.push(torus);
+      }
+
+      // particles on sphere surface
+      var pCount = 140;
+      var positions = new Float32Array(pCount*3);
+      for(var i=0;i<pCount;i++){
+        var phi = Math.acos(2*Math.random()-1);
+        var theta = Math.random()*Math.PI*2;
+        var rad = 1.72;
+        positions[i*3] = rad*Math.sin(phi)*Math.cos(theta);
+        positions[i*3+1] = rad*Math.sin(phi)*Math.sin(theta);
+        positions[i*3+2] = rad*Math.cos(phi);
+      }
+      var pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      var pMat = new THREE.PointsMaterial({ color: amberColor, size:0.035, transparent:true, opacity:0.85 });
+      var points = new THREE.Points(pGeo, pMat);
+      group.add(points);
+
+      // pulsing arcs between random surface points
+      var arcs = [];
+      function randomSpherePoint(rad){
+        var phi = Math.acos(2*Math.random()-1), theta = Math.random()*Math.PI*2;
+        return new THREE.Vector3(rad*Math.sin(phi)*Math.cos(theta), rad*Math.sin(phi)*Math.sin(theta), rad*Math.cos(phi));
+      }
+      for(var a=0; a<5; a++){
+        var p1 = randomSpherePoint(1.72), p2 = randomSpherePoint(1.72);
+        var mid = p1.clone().add(p2).multiplyScalar(0.5).normalize().multiplyScalar(2.5);
+        var curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+        var pts = curve.getPoints(40);
+        var arcGeo = new THREE.BufferGeometry().setFromPoints(pts);
+        var arcMat = new THREE.LineBasicMaterial({ color: cyanColor, transparent:true, opacity:0.5 });
+        var line = new THREE.Line(arcGeo, arcMat);
+        group.add(line);
+        arcs.push({ mesh:line, mat:arcMat, phase: Math.random()*Math.PI*2 });
+      }
+
+      window.__updateGlobeColors = function(amberHex, cyanHex){
+        try{
+          amberColor.set(amberHex); cyanColor.set(cyanHex);
+          sphereMat.color = cyanColor;
+          rings.forEach(function(t){ t.material.color = amberColor; });
+          pMat.color = amberColor;
+          arcs.forEach(function(o){ o.mat.color = cyanColor; });
+        }catch(e){}
+      };
+
+      function resize(){
+        var w = hero.clientWidth, h = hero.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w/h; camera.updateProjectionMatrix();
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      var targetRotX = 0, targetRotY = 0, t = 0;
+      window.addEventListener('mousemove', function(e){
+        targetRotY = (e.clientX/innerWidth - 0.5) * 0.6;
+        targetRotX = (e.clientY/innerHeight - 0.5) * 0.4;
+      });
+
+      var spinSpeed = reduceMotion ? 0.0008 : 0.0028;
+      function animate(){
+        requestAnimationFrame(animate);
+        t += 0.016;
+        group.rotation.y += spinSpeed;
+        group.rotation.x += (targetRotX - group.rotation.x) * 0.02;
+        group.rotation.y += (targetRotY*0.3);
+        arcs.forEach(function(o){ o.mat.opacity = 0.15 + Math.abs(Math.sin(t*0.8 + o.phase)) * 0.55; });
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+  }catch(err){ /* hero still works fully without 3D */ }
+
+})();
+</script>
+</body>
+</html>
